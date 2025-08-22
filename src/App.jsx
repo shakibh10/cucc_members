@@ -1,29 +1,32 @@
-import './App.css'
+import './App.css';
+import Swal from "sweetalert2";
 import React, { useEffect, useState } from "react";
 
-function App() {
-  const [formData, setFormData] = useState({
-    name: "",
-    id: "",
-    batch: "",
-    section: "",
-    yearSemester: "",
-    dateOfBirth: "",
-    gender: "",
-    shift: "",
-    bloodGroup: "",
-    religion: "",
-    mobile: "",
-    whatsapp: "",
-    presentAddress: "",
-    permanentAddress: "",
-    emergencyContact: "",
-    email: "",
-    fieldOfInterest: [],
-    technicalSkills: [],
-    extraCurricular: [],
-  });
+// Initial state for easy reset
+const initialFormData = {
+  name: "",
+  id: "",
+  batch: "",
+  section: "",
+  yearSemester: "",
+  dateOfBirth: "",
+  gender: "",
+  shift: "",
+  bloodGroup: "",
+  religion: "",
+  mobile: "",
+  whatsapp: "",
+  presentAddress: "",
+  permanentAddress: "",
+  emergencyContact: "",
+  email: "",
+  fieldOfInterest: [],
+  technicalSkills: [],
+  extraCurricular: [],
+};
 
+function App() {
+  const [formData, setFormData] = useState(initialFormData);
   const [otherField, setOtherField] = useState("");
   const [otherSkill, setOtherSkill] = useState("");
   const [otherActivity, setOtherActivity] = useState("");
@@ -49,10 +52,9 @@ function App() {
     const { value, checked } = e.target;
 
     setFormData((prev) => {
-      let updated = checked
+      const updated = checked
         ? [...prev[field], value]
         : prev[field].filter((v) => v !== value);
-
       return { ...prev, [field]: updated };
     });
 
@@ -70,7 +72,6 @@ function App() {
     }
   };
 
-  // Handle typing inside "Others" textboxes
   const handleOtherInput = (e, field) => {
     const { value } = e.target;
     if (field === "fieldOfInterest") setOtherField(value);
@@ -81,17 +82,16 @@ function App() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // Prepare final data
     const finalData = {
       ...formData,
       fieldOfInterest: formData.fieldOfInterest.map((item) =>
-        item === "Others" && otherField ? `Others: ${otherField}` : item
+        item === "Others" && otherField ? otherField : item
       ),
       technicalSkills: formData.technicalSkills.map((item) =>
-        item === "Others" && otherSkill ? `Others: ${otherSkill}` : item
+        item === "Others" && otherSkill ? otherSkill : item
       ),
       extraCurricular: formData.extraCurricular.map((item) =>
-        item === "Others" && otherActivity ? `Others: ${otherActivity}` : item
+        item === "Others" && otherActivity ? otherActivity : item
       ),
     };
 
@@ -103,13 +103,48 @@ function App() {
       });
 
       if (res.ok) {
-        alert("Form submitted successfully!");
+        Swal.fire({
+          icon: "success",
+          title: "Success 🎉",
+          text: "Form submitted successfully!",
+          confirmButtonColor: "#3085d6",
+        });
+
+        // Reset form state
+        setFormData(initialFormData);
+        setOtherField("");
+        setOtherSkill("");
+        setOtherActivity("");
+        setShowOtherField(false);
+        setShowOtherSkill(false);
+        setShowOtherActivity(false);
+
+        // Reset native form elements (optional)
+        e.target.reset();
       } else {
-        alert("Failed to submit form.");
+        const errorData = await res.json();
+        if (errorData.error === "This ID is already registered") {
+          Swal.fire({
+            icon: "error",
+            title: "Duplicate Entry ❌",
+            text: "This ID has already been used. You cannot submit again.",
+            confirmButtonColor: "#d33",
+          });
+        } else {
+          Swal.fire({
+            icon: "warning",
+            title: "Failed ⚠️",
+            text: "Failed to submit form.",
+          });
+        }
       }
     } catch (error) {
       console.error(error);
-      alert("Error submitting form.");
+      Swal.fire({
+        icon: "error",
+        title: "Server Error 💥",
+        text: "Something went wrong. Please try again later.",
+      });
     }
   };
 
@@ -146,7 +181,6 @@ function App() {
               />
             ))}
 
-            {/* Date of Birth */}
             <input
               type={formData.dateOfBirth ? "date" : "text"}
               name="dateOfBirth"
@@ -166,7 +200,7 @@ function App() {
               required
               className="p-2 border rounded-md focus:ring-2 focus:ring-purple-400 shadow-sm"
               onChange={handleChange}
-              defaultValue="" // ensures placeholder is shown initially
+              defaultValue=""
             >
               <option value="" disabled hidden>Select Gender</option>
               <option value="Male">Male</option>
@@ -174,18 +208,16 @@ function App() {
             </select>
 
             <select
-  name="shift"
-  required
-  className="p-2 border rounded-md focus:ring-2 focus:ring-purple-400 shadow-sm"
-  onChange={handleChange}
-  defaultValue="" // ensures placeholder is shown initially
->
-  <option value="" disabled hidden>
-    Select Shift
-  </option>
-  <option value="Day">Day</option>
-  <option value="Evening">Evening</option>
-</select>
+              name="shift"
+              required
+              className="p-2 border rounded-md focus:ring-2 focus:ring-purple-400 shadow-sm"
+              onChange={handleChange}
+              defaultValue=""
+            >
+              <option value="" disabled hidden>Select Shift</option>
+              <option value="Day">Day</option>
+              <option value="Evening">Evening</option>
+            </select>
 
             <input
               type="text"
@@ -281,6 +313,7 @@ function App() {
               placeholder="Other Field"
               className="p-2 border rounded-md mt-2 w-full focus:ring-2 focus:ring-purple-400 shadow-sm"
               onChange={(e) => handleOtherInput(e, "fieldOfInterest")}
+              value={otherField}
             />
           )}
         </div>
@@ -308,6 +341,7 @@ function App() {
               placeholder="Other Skill"
               className="p-2 border rounded-md mt-2 w-full focus:ring-2 focus:ring-purple-400 shadow-sm"
               onChange={(e) => handleOtherInput(e, "technicalSkills")}
+              value={otherSkill}
             />
           )}
         </div>
@@ -335,6 +369,7 @@ function App() {
               placeholder="Other Activity"
               className="p-2 border rounded-md mt-2 w-full focus:ring-2 focus:ring-purple-400 shadow-sm"
               onChange={(e) => handleOtherInput(e, "extraCurricular")}
+              value={otherActivity}
             />
           )}
         </div>
