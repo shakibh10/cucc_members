@@ -294,7 +294,7 @@ function App() {
             Field of Interest
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
-            {["Programming", "Cyber Security", "Robotics/IoT", "Web Development", "Others"].map(
+            {["Programming", "Cyber Security", "Research", "Others"].map(
               (item) => (
                 <label key={item} className="flex items-center gap-2 p-2 rounded hover:bg-purple-50">
                   <input
